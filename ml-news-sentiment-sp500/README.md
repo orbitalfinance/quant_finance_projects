@@ -22,6 +22,8 @@
 | **Data** | Google News RSS headlines for the S&P 500 constituents, daily closes from Yahoo Finance |
 | **Key result** | All models reach **about 54-55% accuracy**, only slightly above the 52.5% majority class: daily headlines carry little signal on the price move |
 
+> **Post-delivery corrections:** this project was corrected after submission. See [CORRECTIONS.md](CORRECTIONS.md); the original version is at the git tag [`as-submitted`](https://github.com/orbitalfinance/quant_finance_projects/tree/as-submitted).
+
 ## Overview
 
 Markets react to news, so a natural question is whether the text of the headlines about a company already says if its stock will close up or down. The project builds its own text dataset: for each S&P 500 constituent it collects the Google News headlines, removes company names and noise, and labels each day of news with the direction of that day's close-to-close price change. It then compares three families of text classifiers on the same task: linear and tree models on **bag-of-words** counts, a Logistic Regression on averaged **pretrained word embeddings**, and a fine-tuned **DistilBERT** transformer. The main task is binary (`positive` / `negative`); a 3-class version with a `no_change` band was also prepared.
@@ -206,13 +208,25 @@ The training accuracy grows from 0.53 to 0.81 within six epochs, while the valid
 - Daily headlines alone carry little predictive signal on the price move: prices also depend on macroeconomic, sector and geopolitical news, the market may react before or several days after a headline, and a headline about a company is not necessarily good or bad news for its stock.
 - The word weights still make sense in part (e.g. *gained*, *advances*, *rises*, *outperforms* vs *slides*, *sinks*, *disappoints*, *slips*), so some sentiment is captured, just not enough to predict returns.
 
+## Post-delivery corrections
+
+None of the corrections changes an accuracy figure or the conclusion. Details, with the corrected per-class tables, are in [CORRECTIONS.md](CORRECTIONS.md).
+
+| # | Error | Correction | Effect on results |
+|---|---|---|---|
+| 1 | Classification reports of the SVM and L1 Logistic Regression had their two rows swapped (`target_names` not in scikit-learn's sorted label order) | Names passed in sorted order, saved outputs relabelled | Per-class precision, recall and F1 now refer to the right class; accuracy unchanged |
+| 2 | A test line `tickers=["aapl"]` restricted the scraping loop to one ticker | Test line disabled | None on the saved results; a re-run scrapes all tickers |
+| 3 | Text said `min_df` = 6, code uses 3 | Text aligned with the code | None |
+
+Not corrected: the train/validation/test split is random rather than chronological, because the saved datasets carry no dates and the 2024 headlines can no longer be downloaded.
+
 ## How to run
 
 The notebook was written for **Google Colab** (Python 3.10, T4 GPU). A GPU runtime is recommended for the DistilBERT part; the bag-of-words and embedding parts run on CPU.
 
 1. Open `src/MLproject_final.ipynb` in Colab (or Jupyter) and make sure the working directory is `src/`, so that the CSV files are found. In Colab, upload `completefile_S&P_bi.csv` (and `completefile_S&P_mc.csv` if needed) to the session folder.
 2. Run the import cells. Some packages are installed inside the notebook with `!pip` (`nltk`, `ktrain`, `sentence_transformers`, and `transformers==4.37.2`, which `ktrain` needed at the time). After the `transformers` upgrade Colab may ask to restart the runtime.
-3. **Skip the scraping.** Downloading the headlines and prices for all the tickers took about **4 hours** (15 s pause per request). The two cells under *Downloading Data* run the download loop and write `finalDataframe.csv`; the submitted version of the loop is set to a single ticker as a quick test. You can skip these two cells and start from the section **Upload excel**, whose cell loads the final binary dataset:
+3. **Skip the scraping.** Downloading the headlines and prices for all the tickers took about **4 hours** (15 s pause per request). The two cells under *Downloading Data* run the download loop and write `finalDataframe.csv` (the loop runs on all S&P 500 tickers). You can skip these two cells and start from the section **Upload excel**, whose cell loads the final binary dataset:
 
    ```python
    visual_df = pd.read_csv('completefile_S&P_bi.csv', sep=',')
@@ -253,6 +267,7 @@ The package list in `requirements.txt` follows the 2024 Colab setup; only `trans
 ```
 ml-news-sentiment-sp500/
 ├── README.md
+├── CORRECTIONS.md                     # post-delivery corrections and their effect
 ├── requirements.txt
 ├── src/
 │   ├── MLproject_final.ipynb          # Colab notebook (code, comments and saved outputs)
@@ -270,7 +285,7 @@ ml-news-sentiment-sp500/
     └── deep_leaning_overfitting_binary.png   # original DistilBERT training log
 ```
 
-The notebook is kept exactly as it was submitted for the exam. Its outputs come from the original Colab session.
+The notebook is the submitted version with the post-delivery corrections listed above (each changed line is marked `Post-delivery correction`). Its outputs come from the original Colab session; the two relabelled classification reports are the only outputs edited.
 
 ## Authors
 

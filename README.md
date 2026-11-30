@@ -95,13 +95,25 @@ Each project follows the same structure:
 |---|---|
 | `src/` | notebooks, scripts, workbooks and the input data they read |
 | `report/` | written report as submitted (PDF) |
+| `CORRECTIONS.md` | post-delivery corrections and their effect on the results |
 | `figures/` | figures shown in the project page |
 
 ## Running the code
 
 - **Python projects:** Python 3.10 or later. Install the dependencies with `pip install -r requirements.txt` in the project folder and run the notebooks from their own folder, since they read input files by relative name.
 - **MATLAB project:** MATLAB R2021b or later. The input data are rebuilt first with `download_data.py` (see the project page).
-- The code, notebooks and workbooks are kept as submitted for the exams. Comments and two of the reports are partly in **Italian**.
+- The code, notebooks and workbooks are the submitted versions with the post-delivery corrections described below. Comments and two of the reports are partly in **Italian**.
+
+## Post-delivery corrections
+
+After delivery, the projects were reviewed and the errors found were corrected. Every changed line is marked `Post-delivery correction` in the code, and each project has a `CORRECTIONS.md` with the error, the fix and its effect on the results (before and after). The PDF reports are unchanged. The original version of every file is preserved at the git tag [`as-submitted`](https://github.com/orbitalfinance/quant_finance_projects/tree/as-submitted).
+
+| Project | Main corrections | Effect on results |
+|---|---|---|
+| [Derivatives pricing](derivatives-pricing/CORRECTIONS.md) | Choi et al. (2021) denominator, CDS survival-probability table, CVA Monte Carlo size and seed | CDS survival table and Monte Carlo CVA recomputed; Choi surface corrected in code, not recomputable (input data unavailable) |
+| [VaR and tail dependence](var-tail-dependence-sovereign-bonds/CORRECTIONS.md) | Empirical upper and lower tail dependence estimators and threshold grid, mislabelled heatmaps, pandas 3 compatibility | Tail dependence coefficients recomputed; VaR results unchanged |
+| [Portfolio and Black-Litterman](portfolio-black-litterman/CORRECTIONS.md) | Black-Litterman weights with the exponential-mean view, per-view uncertainty matrix, PEAK view certainty | Black-Litterman portfolios recomputed; frontier, CAPM and market portfolio unchanged |
+| [News headlines classifier](ml-news-sentiment-sp500/CORRECTIONS.md) | Swapped rows in two classification reports, scraping test setting, `min_df` text | Per-class metrics relabelled; accuracies and conclusions unchanged |
 
 ## Data and files not included
 

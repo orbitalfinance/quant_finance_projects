@@ -331,27 +331,29 @@ Corr_SCC
 % The stocks on which the forecast will be made will be 
 % Monster Beverage( MNST), a security which, as we have seen, presents a not too important correlation and which will therefore be less affected by the variations of the other securities. Moreover, its yield is the highest, so a possible view on this stock could only do the portfolio good.
 % Fiserv Inc (FI)  and The Southern Company (SO) : For these two securities, it will be assumed that the difference between the returns will be almost constant with time and equal to the difference between the returns calculated with the historical average with a certanty of 60%. It can be seen that these two securities have the lowest variances among the six stocks available and that the averages (historical and weighted) are almost equal, underlining how the returns have remained stable over time and have not presented any major shocks. 
+% Post-delivery correction (made after the submission, see CORRECTIONS.md): the uncertainty matrix Omega in the code below now has one (1-c)/c factor per view on its diagonal. The submitted line divided two vectors with /, which gives a single least-squares scalar. The outputs saved in this file are still those of the submitted run until the script is run again.
 % View with historical average
 Q=[mu_hist(3);mu_hist(2)-mu_hist(6)];
 Certainty=[0.1,0.6];
 P=[0 0 1 0 0 0;0 1 0 0 0 -1];
 
-Omega=P*Sigma_SCC*P'*((1-Certainty)*1/Certainty);
+Omega=diag(diag(P*Sigma_SCC*P').*((1-Certainty)./Certainty)'); % Post-delivery correction: one (1-c)/c factor per view on the diagonal (was P*Sigma_SCC*P'*((1-Certainty)*1/Certainty), a single least-squares scalar)
 
 PI_new= inv(inv(tau*Sigma_SCC)+P'*inv(Omega)*P)*(inv(tau*Sigma_SCC)*PI+P'*inv(Omega)*Q);
 Sigma_new=inv(inv(Sigma_SCC)+P'*inv(Omega)*P);
 w_new_hist=round((Sigma_new\PI_new)/sum(Sigma_new\PI_new),4) % Normalizzazione poichè ci interessa il portafoglio di frontiera sum(w)=1
 
+% Post-delivery correction (made after the submission, see CORRECTIONS.md): in the code below Omega_exp has the per-view diagonal form, and w_new_exp now uses Sigma_new_exp and PI_new_exp in both numerator and normalisation (the submitted line used Sigma_new and PI_new, so the weights did not sum to 1). The outputs saved in this file are still those of the submitted run until the script is run again.
 % View with exponential average
 Q_exp=[mu_exp(3);mu_hist(2)-mu_hist(6)];
 Certainty_exp=[0.3,0.6];
 P_exp=[0 0 1 0 0 0;0 1 0 0 0 -1];
 
-Omega_exp=P_exp*Sigma_SCC*P_exp'*((1-Certainty_exp)*1/Certainty_exp);
+Omega_exp=diag(diag(P_exp*Sigma_SCC*P_exp').*((1-Certainty_exp)./Certainty_exp)'); % Post-delivery correction: one (1-c)/c factor per view on the diagonal (was P_exp*Sigma_SCC*P_exp'*((1-Certainty_exp)*1/Certainty_exp))
 
 PI_new_exp= inv(inv(tau*Sigma_SCC)+P_exp'*inv(Omega_exp)*P_exp)*(inv(tau*Sigma_SCC)*PI+P_exp'*inv(Omega_exp)*Q_exp);
 Sigma_new_exp=inv(inv(Sigma_SCC)+P_exp'*inv(Omega_exp)*P_exp);
-w_new_exp=round((Sigma_new\PI_new_exp)/sum(Sigma_new\PI_new),4)
+w_new_exp=round((Sigma_new_exp\PI_new_exp)/sum(Sigma_new_exp\PI_new_exp),4) % Post-delivery correction: Sigma_new_exp and PI_new_exp (was Sigma_new and sum(Sigma_new\PI_new), weights did not sum to 1)
 w_view_1=table(w_new_hist,w_new_exp);
 disp(w_view_1)
 
@@ -363,23 +365,25 @@ disp(w_view_1)
 % (1 nov 2023) Fonte: Market Line, news Refinitiv
 % L'euforia della notizia  ha portato gli investitori ad aumentare il peso delle loro posizioni sull'azienda  nel mese di novembre e ciò non potrebbe che avere un impatto positivo sui rendimenti dei mesi successivi a partire da dicembre 2023 e nel primo trimestre del 2024.
 % Supporemo quindi che il titolo abbia nel mese di dicembre un rendimento del 4%, inferiore e pari a circa il 30% rispetto a quello del mese di novembre  ma superiore rispetto al 2% del mese di ottobre. Supporemo una certezzadel 40 % ( elevato grado di fiducia della fonte di provenienza)
+% Post-delivery correction (made after the submission, see CORRECTIONS.md): the certainty of the PEAK view is set to 0.4, the 40% stated above and in the report (the submitted code used 0.6); Omega_c2 is written in the per-view diagonal form, which gives the same value for a single view. The outputs saved in this file are still those of the submitted run until the script is run again.
 Q_c2=0.04;
-Certainty_c2=0.6;
+Certainty_c2=0.4; % Post-delivery correction: 40% as stated above and in the report (was 0.6)
 P_c2=[0 0 0 1 0 0];
 
-Omega_c2=P_c2*Sigma_SCC*P_c2'*((1-Certainty_c2)*1/Certainty_c2);
+Omega_c2=diag(diag(P_c2*Sigma_SCC*P_c2').*((1-Certainty_c2)./Certainty_c2)'); % Post-delivery correction: per-view diagonal form, same value for a single view (was P_c2*Sigma_SCC*P_c2'*((1-Certainty_c2)*1/Certainty_c2))
 
 PI_new_c2= inv(inv(tau*Sigma_SCC)+P_c2'*inv(Omega_c2)*P_c2)*(inv(tau*Sigma_SCC)*PI+P_c2'*inv(Omega_c2)*Q_c2);
 Sigma_new_c2=inv(inv(Sigma_SCC)+P_c2'*inv(Omega_c2)*P_c2);
 w_new_c2=(Sigma_new_c2\PI_new_c2)/sum(Sigma_new_c2\PI_new_c2) 
 
 % 2. 3rd view: Garch projection on BWA
+% Post-delivery correction (made after the submission, see CORRECTIONS.md): Omega_garch is written in the per-view diagonal form, which gives the same value for a single view, so this result does not change.
 %% View only on BWA
 Q_garch=0.01556;
 Certainty_garch=0.3;
 P_garch=[1 0 0 0 0 0];
 
-Omega_garch=P_garch*Sigma_SCC*P_garch'*((1-Certainty_garch)*1/Certainty_garch);
+Omega_garch=diag(diag(P_garch*Sigma_SCC*P_garch').*((1-Certainty_garch)./Certainty_garch)'); % Post-delivery correction: per-view diagonal form, same value for a single view (was P_garch*Sigma_SCC*P_garch'*((1-Certainty_garch)*1/Certainty_garch))
 
 PI_new_garch= inv(inv(tau*Sigma_SCC)+P_garch'*inv(Omega_garch)*P_garch)*(inv(tau*Sigma_SCC)*PI+P_garch'*inv(Omega_garch)*Q_garch);
 Sigma_new_garch=inv(inv(Sigma_SCC)+P_garch'*inv(Omega_garch)*P_garch);

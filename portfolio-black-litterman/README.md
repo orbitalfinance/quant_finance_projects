@@ -19,7 +19,9 @@
 | **Year** | a.y. 2023-2024 (deadline 10/01/2024) |
 | **Tools** | MATLAB live script (`fitlm`, `fmincon`), Python for the data rebuild |
 | **Data** | Monthly total returns of BWA, FI, MNST, PEAK, RF, SO and the S&P 500, Jan 2004 to Nov 2023 |
-| **Key result** | Tangency portfolio with 5.11% monthly volatility and 1.47% expected return, concentrated on SO and FI; Black-Litterman views shift the market portfolio toward MNST (view 1) or put about 90% on PEAK (view 2) |
+| **Key result** | Tangency portfolio with 5.11% monthly volatility and 1.47% expected return, concentrated on SO and FI; after the post-delivery corrections, the Black-Litterman views give a long FI / short SO tilt with more MNST (view 1) or about 80% on PEAK (view 2) |
+
+> **Post-delivery corrections:** this project was corrected after submission. See [CORRECTIONS.md](CORRECTIONS.md); the original version is at the git tag [`as-submitted`](https://github.com/orbitalfinance/quant_finance_projects/tree/as-submitted).
 
 ## Overview
 
@@ -155,7 +157,14 @@ r_{i,t} - R_f = \alpha_i + \beta_i \left( r_{M,t} - R_f \right) + \varepsilon_{i
 \Pi = \tau\, \Sigma\, w_{\mathrm{mkt}}, \qquad \tau = 1
 ```
 
-**Views.** A set of views is written as $`P \mu = Q`$: each row of $`P`$ picks a stock (absolute view) or a long-short pair (relative view), and $`Q`$ holds the expected returns. Each view has a certainty $`c \in (0,1)`$. The uncertainty matrix $`\Omega`$ is built from the variance of the view portfolios, $`P \Sigma P^\top`$, scaled by $`(1-c)/c`$: a view held with high certainty gets a small $`\Omega`$ and pulls the posterior strongly.
+**Views.** A set of views is written as $`P \mu = Q`$: each row of $`P`$ picks a stock (absolute view) or a long-short pair (relative view), and $`Q`$ holds the expected returns. Each view $`k`$ has a certainty $`c_k \in (0,1)`$. The uncertainty matrix $`\Omega`$ is diagonal, with the variance of each view portfolio scaled by its own $`(1-c_k)/c_k`$:
+
+```math
+\Omega = \mathrm{diag}\left( \frac{1-c_1}{c_1}\, \left( P \Sigma P^\top \right)_{11}, \; \dots, \; \frac{1-c_K}{c_K}\, \left( P \Sigma P^\top \right)_{KK} \right)
+```
+
+- $`K`$: number of views; $`\left( P \Sigma P^\top \right)_{kk}`$: variance of the portfolio of view $`k`$.
+- A view held with high certainty gets a small entry in $`\Omega`$ and pulls the posterior strongly. (This per-view form is a post-delivery correction; see [CORRECTIONS.md](CORRECTIONS.md).)
 
 **Posterior.** The Black-Litterman mean and covariance are
 
@@ -178,11 +187,11 @@ The views are formulated for the month after the sample (December 2023). Columns
 | 2 | PEAK returns 4% (absolute) | $`[0,0,0,1,0,0]`$ | 4% | news: Healthpeak / Physicians Realty merger announced on 30 Oct 2023 (MarketLine, via Refinitiv) |
 | 3 | BWA returns 1.556% (absolute) | $`[1,0,0,0,0,0]`$ | 1.556% | GARCH projection, value entered directly in the live script (live script only, not in the report) |
 
-In view 1 the report uses the exponential mean for MNST with certainty 0.3, and certainty 0.6 for the FI - SO spread.
+In view 1 the report uses the exponential mean for MNST with certainty 0.3 (0.1 in the variant with the historical mean), and certainty 0.6 for the FI - SO spread. The PEAK view has certainty 0.4, as stated in the report (corrected after delivery: the submitted code used 0.6); the BWA view has certainty 0.3.
 
 ## Results
 
-The numbers below are the ones of the submitted report, computed on the Refinitiv data. A run on the rebuilt Yahoo data gives close but not identical values.
+The numbers below are the ones of the submitted report and live script, computed on the Refinitiv data, except the Black-Litterman portfolios, which are the corrected values (see [CORRECTIONS.md](CORRECTIONS.md)). A run on the rebuilt Yahoo data gives close but not identical values.
 
 ### Expected returns (monthly)
 
@@ -220,7 +229,9 @@ The tangency portfolio has a monthly volatility of 5.11% and an expected return 
 
 | | BWA | FI | MNST | PEAK | RF | SO |
 |---|---:|---:|---:|---:|---:|---:|
-| Tangency weight | -0.0163 | 0.4373 | 0.1822 | -0.2839 | 0.0042 | 0.6766 |
+| Tangency weight | -0.0166 | 0.4380 | 0.1827 | -0.2825 | 0.0042 | 0.6741 |
+
+These are the weights printed by the live script (and in the report's Figure 7); the table in the report's Question 3 text shows slightly different values from an earlier version of the code (see [CORRECTIONS.md](CORRECTIONS.md#errors-in-the-report-text)).
 
 ### Constrained frontiers
 
@@ -247,25 +258,38 @@ Market portfolio and implied returns (caps at 30 Nov 2023):
 
 The implied returns are far from the historical means, while the market portfolio is much more diversified than the tangency portfolio.
 
-Black-Litterman portfolios:
+Black-Litterman portfolios (view 1 with the exponential mean for MNST). The corrected rows are computed with the corrected code; the as-submitted rows are the ones of the report:
 
 | View | BWA | FI | MNST | PEAK | RF | SO |
 |---|---:|---:|---:|---:|---:|---:|
-| 1: MNST + FI-SO spread | 0.0093 | 0.2832 | 0.4679 | 0.0112 | 0.0183 | -0.0998 |
-| 2: PEAK news view | 0.0033 | 0.0325 | 0.0238 | 0.9018 | 0.0064 | 0.0321 |
+| 1: MNST + FI-SO spread (corrected) | 0.0205 | 1.1329 | 0.5116 | 0.0245 | 0.0401 | -0.7297 |
+| 2: PEAK news view, certainty 0.4 (corrected) | 0.0066 | 0.0649 | 0.0475 | 0.8040 | 0.0128 | 0.0641 |
+| 3: BWA view (live script only) | 0.4342 | 0.1862 | 0.1363 | 0.0225 | 0.0368 | 0.1839 |
+| *1: as submitted (weights summed to 0.69)* | *0.0093* | *0.2832* | *0.4680* | *0.0112* | *0.0183* | *-0.0998* |
+| *2: as submitted (certainty 0.6)* | *0.0033* | *0.0325* | *0.0238* | *0.9018* | *0.0064* | *0.0321* |
 
 <p align="center"><img src="figures/portfolio_weights_market_tangency_bl.png" width="700"></p>
-<p align="center"><i>Weights of the market, tangency and Black-Litterman portfolios, built from the report's results. Each view moves the portfolio away from the market weights (blue) toward the stock it concerns.</i></p>
+<p align="center"><i>Weights of the market and tangency portfolios (live-script outputs) and of the corrected Black-Litterman portfolios of views 1 and 2. Each view moves the portfolio away from the market weights (blue) toward the stocks it concerns: view 1 goes long FI and short SO and raises MNST, view 2 concentrates on PEAK.</i></p>
 
-View 1 moves the weight to MNST and turns SO into a short position. View 2 puts about 90% of the capital on PEAK. The report then compares the views with December 2023: MNST returned 4.87% and the FI-SO spread was about 3%, both above the views; PEAK returned 14.57%, well above the 4% view.
+View 1 raises MNST to about 51% and, through the FI - SO spread view (0.39% against an implied spread of 0.10%), builds a long FI / short SO position. View 2 puts about 80% of the capital on PEAK. The BWA view moves about 43% of the capital to BWA. The report then compares the views with December 2023: MNST returned 4.87% and the FI-SO spread was about 3%, both above the views; PEAK returned 14.57%, well above the 4% view.
 
 ### Key takeaways
 
 - Shrinkage and exponential weighting give more stable inputs, but the unconstrained tangency portfolio is still concentrated (SO 68%, FI 44%) with short positions.
 - Weight constraints cost efficiency: a 10% floor on every stock rules out any portfolio below a 0.64% monthly return.
 - MNST is the standout: highest mean, low correlations and the only alpha significant at 1%.
-- Black-Litterman starts from a diversified market portfolio and only tilts it where views are expressed; a strong view (PEAK) can still dominate the allocation.
+- Black-Litterman starts from a diversified market portfolio and only tilts it where views are expressed; a strong view (PEAK) can still dominate the allocation, and a confident relative view (FI - SO) creates a large long-short position.
 - Both views were right in sign for December 2023, with realized returns above the expected ones.
+
+## Post-delivery corrections
+
+| # | File | Error | Correction | Effect on results |
+|---|---|---|---|---|
+| 1 | `src/Project.mlx` | View 1 (exponential mean) weights used the posterior of the other view and a wrong normalisation | Use `Sigma_new_exp` and `PI_new_exp` | Weights now sum to 1 (were 0.69) |
+| 2 | `src/Project.mlx` | $`\Omega`$ collapsed the view certainties into one least-squares scalar | Per-view diagonal $`\Omega`$ | View 1: long FI / short SO; single-view results unchanged |
+| 3 | `src/Project.mlx` | PEAK view certainty 0.6 in the code, 40% in the report | Certainty 0.4 | PEAK weight 0.90 becomes 0.80 |
+
+MATLAB was not available for the corrections: the new numbers come from a Python replica of the live script, validated against all its saved outputs, and the outputs saved in `Project.mlx` are still those of the submitted run until it is run again. Details, before / after tables and the errors that remain in the report text are in [CORRECTIONS.md](CORRECTIONS.md).
 
 ## How to run
 
@@ -277,7 +301,7 @@ View 1 moves the weight to MNST and turns SO into a short position. View 2 puts 
    ```
 
 2. MATLAB **R2021b or later**, with the **Statistics and Machine Learning Toolbox** (`fitlm`, `corr`) and the **Optimization Toolbox** (`fmincon`).
-3. Open `src/Project.mlx` and press **Run**. The path to `Dataset/` is relative (`path_to_data.m`), so nothing has to be edited. The run takes about one minute.
+3. Open `src/Project.mlx` and press **Run**. The path to `Dataset/` is relative (`path_to_data.m`), so nothing has to be edited. The run takes about one minute and refreshes the saved outputs, which until then are those of the submitted run.
 
 As a live script, it is best read with the outputs shown next to the code. `src/Project_export.m` is a plain-text export of the same live script, added so the code can be read on GitHub. `README_original_it.txt` is the group's original run note (in Italian).
 
@@ -314,7 +338,7 @@ The results are therefore close to the ones in the report, but not identical.
 ```
 portfolio-black-litterman/
 ├── src/
-│   ├── Project.mlx            # main live script (original, with outputs)
+│   ├── Project.mlx            # main live script (with post-delivery corrections; saved outputs from the submitted run)
 │   ├── Project_export.m       # plain-text export of Project.mlx, for reading on GitHub
 │   ├── load_stocks.m          # reads every CSV of Dataset/ into a containers.Map
 │   ├── extract_data.m         # dates, names, returns and market caps from the map
@@ -326,6 +350,7 @@ portfolio-black-litterman/
 │   └── FQ_AssetManagement_Report.pdf   # submitted report (Italian)
 ├── figures/                   # images used in this README
 ├── download_data.py           # rebuilds Dataset/ from Yahoo Finance
+├── CORRECTIONS.md             # post-delivery corrections, before / after results
 ├── README_original_it.txt     # the group's original run note (Italian)
 └── Dataset/                   # created by download_data.py, git-ignored
 ```
@@ -333,8 +358,8 @@ portfolio-black-litterman/
 ## Notes
 
 - The report is in Italian. Code comments mix Italian and English.
-- The MATLAB files are kept as submitted. The only change is in `load_one_stock.m`, where a usage-example comment containing a local file path was removed; the code is unchanged.
-- The figures in `figures/` come from the outputs saved in `Project.mlx` and from the report, except the portfolio-weights chart, which is drawn from the report's tables.
+- The MATLAB files are kept as submitted except for the post-delivery corrections in `Project.mlx` (Question 7, see [CORRECTIONS.md](CORRECTIONS.md)) and, in `load_one_stock.m`, the removal of a usage-example comment containing a local file path.
+- The figures in `figures/` come from the outputs saved in `Project.mlx` and from the report, except the portfolio-weights chart, which shows the market and tangency weights printed by the live script and the corrected Black-Litterman weights.
 
 ## Authors
 

@@ -22,6 +22,8 @@
 | **Data** | Monthly credit spreads of 22 government bonds of 7 euro-area countries, Jan 2000 to Dec 2022 (276 months, 275 monthly changes) |
 | **Key result** | 1-month 99% VaR of **EUR 452m (2.06%)** with Delta-Normal against **EUR 639m to 900m (2.90% to 4.09%)** with historical simulation: the P&L has fat tails (kurtosis 11.4). Spread widenings of Greece, Portugal, Ireland and Italy are strongly **tail-dependent**, Germany is close to independent |
 
+> **Post-delivery corrections:** this project was corrected after submission. See [CORRECTIONS.md](CORRECTIONS.md); the original version is at the git tag [`as-submitted`](https://github.com/orbitalfinance/quant_finance_projects/tree/as-submitted).
+
 ## Overview
 
 A bank holding euro-area government bonds is exposed to **credit spread risk**: when a country's spread widens, the price of its bonds falls. The project measures this risk for a EUR 22bn portfolio of 22 bonds with the **1-month 99% Value at Risk**, using the spread as the only risk factor. It compares the parametric Delta-Normal method with historical simulation and uses a Monte Carlo simulation (Normal and Student-t) as a cross-check. Because VaR alone does not say whether bad months for one country are also bad months for another, the second part studies the **dependence between spread changes**: linear and rank correlation, and then **tail dependence coefficients (TDC)** estimated non-parametrically from the empirical copula, which measure how likely extreme widenings are to happen together. This is exactly what matters for diversification under stress.
@@ -153,7 +155,7 @@ No parametric copula is assumed. The copula is replaced by the **empirical copul
 - $`\hat{F}_{X,n}, \hat{F}_{Y,n}`$: empirical marginal CDFs (rank divided by $`n`$)
 - $`i`$: number of observations in the tail used for the estimate
 
-The estimators were coded by hand and checked against the `pycop` library.
+The estimators were coded by hand and checked against the `pycop` library. The hand-coded upper estimator counts the joint exceedances $`\hat{F}_{X,n} > 1-u`$, $`\hat{F}_{Y,n} > 1-u`$ directly (corrected after delivery, see [Post-delivery corrections](#post-delivery-corrections)) and, like the lower one (whose indicator was also corrected to $`\le`$), equals `pycop` at every threshold $`u = i/n`$.
 
 <details><summary>Tail copula and the VaR-threshold variant</summary>
 
@@ -180,7 +182,7 @@ Since a P&L below its VaR means a large spread widening, this is a loss-side (up
 The threshold drives a bias-variance trade-off. A small $`i`$ leaves only a handful of joint extremes and the estimate is noisy (it often drops to zero); a large $`i`$ measures the body of the copula instead of the tail. Schmidt and Stadtmueller (2006) show that the tail copula is homogeneous, so in the right range of $`i`$ the estimate should be roughly flat. The **plateau-finding** algorithm, as implemented in `pycop` (`optimal_tdc`), smooths $`\hat{\lambda}(i/n)`$ over $`i`$, looks for the first region where consecutive estimates stay nearly constant, and returns the TDC averaged over that plateau.
 
 <p align="center"><img src="figures/tdc_vs_threshold.png" width="520"></p>
-<p align="center"><i>Empirical lower TDC of one pair of spread changes (Ireland 5Y and Italy 7Y) as a function of the tail size i, with u = i/n. It is erratic for small i, rises for large i, and is stable in the circled plateau region (about i = 15 to 55) where the optimal threshold is chosen. From the report.</i></p>
+<p align="center"><i>Empirical lower TDC of one pair of spread changes (Ireland 5Y and Italy 7Y) as a function of the tail size i, with u = i/n. It is erratic for small i, rises for large i, and is stable in the circled plateau region (about i = 15 to 55) where the optimal threshold is chosen. From the report: this is the as-submitted curve, with u = i/276; the corrected notebook uses u = i/275, which changes the curve mainly for i below 15 (plateau mean 0.460 to 0.470), see [Post-delivery corrections](#post-delivery-corrections).</i></p>
 
 ## Results
 
@@ -230,12 +232,12 @@ For spread changes the relevant tail is the **upper** one: joint large widenings
 <td><img src="figures/tdc_upper_optimal_plateau.png" width="100%"></td>
 </tr>
 <tr>
-<td align="center"><i>Empirical upper TDC at a fixed threshold u = 0.1, Greece, Portugal, Ireland and Italy. Values of 0.4 to 0.65 across countries and up to 0.95 within Greece. From the report.</i></td>
+<td align="center"><i>Empirical upper TDC at a fixed threshold u = 0.1, Greece, Portugal, Ireland and Italy (1Y and 5Y). Values of 0.33 to 0.69 across countries and up to 0.95 within Greece. Notebook output after the post-delivery corrections.</i></td>
 <td align="center"><i>Upper TDC with the optimal plateau threshold, all 22 bonds. Look at the dark row and column of Germany 5Y (0.00 to 0.06 against the periphery and Italy) next to the warm peripheral block. From the report.</i></td>
 </tr>
 </table>
 
-- With $`u = 0.1`$, upper TDCs between bonds of **different** peripheral countries and Italy are mostly about 0.4 to 0.65, and higher within the same country (Greece 1Y and 5Y: 0.95, Portugal 5Y and 10Y: 0.84). Large widenings of the PIIGS spreads tend to come **together**.
+- With $`u = 0.1`$, upper TDCs between bonds of **different** peripheral countries and Italy range from 0.33 to 0.69 with a mean of 0.50 (corrected), and are higher within the same country (Greece 1Y and 5Y: 0.95, Portugal 5Y and 10Y: 0.84, mean 0.78). Large widenings of the PIIGS spreads tend to come **together**.
 - **Germany has TDCs close to zero** with the peripheral countries (for example 0.00 between Germany 5Y and Ireland or Italy with the optimal threshold): an extreme widening in the periphery says nothing about a German widening, consistent with the flight-to-quality reading of the correlations.
 - The optimal-plateau TDCs are lower but more stable than the fixed-threshold ones. With only 275 observations the estimator drops to zero for very small thresholds, and the VaR-threshold method in particular needs a high $`\alpha`$ (10% to 25%) to leave enough points in the tail; the larger $`\alpha`$, the larger the coefficient.
 
@@ -245,6 +247,21 @@ For spread changes the relevant tail is the **upper** one: joint large widenings
 - **A fat-tailed Monte Carlo closes most of the gap:** the Student-t with 5 degrees of freedom gives EUR 653m, while the Normal Monte Carlo only reproduces the Delta-Normal number.
 - **Small samples make the tail estimate fragile:** with 275 monthly points, the percentile convention alone moves the historical VaR by EUR 260m.
 - **Diversification is weaker in the tails than correlation suggests** for the peripheral countries: their spreads widen together in crises, so holding several maturities of the same peripheral country diversifies little. Bonds from different countries diversify better, and German bonds act as a hedge.
+
+## Post-delivery corrections
+
+All in `src/TDA_new.ipynb` (re-executed); the Excel VaR workbook is unchanged.
+
+| # | Error | Correction | Effect on results |
+|---|---|---|---|
+| 1 | Upper TDC and upper tail copula used the theoretical margins $`1-u`$ with the empirical copula (flagged in the notebook as not correct) | Count the joint upper-tail exceedances directly | At $`u = 0.1`$ every upper TDC +0.036; now equal to `pycop` at $`u = i/n`$ |
+| 2 | PIGS & Italy heatmap titled *empirical upper, u=0.1* but showed optimal-plateau lower TDCs | Computes the empirical upper TDC at $`u = 0.1`$ | Cross-country mean 0.412 to 0.497 (min 0.33, max 0.69) |
+| 3 | 3D plot titled *Upper tail copula* but plots the lower one | Title *Lower tail copula* | Label only |
+| 4 | Integer `DataFrame(0, ...)` filled with floats fails on pandas 3 | `DataFrame(0.0, ...)` | None; runs on pandas 2 and 3 |
+| 5 | Lower empirical copula used a strict `<`, dropping the observation of rank $`i`$ at $`u = i/n`$ | `<=`, as in the definition of $`\hat{C}_n`$ | None on its own (no grid threshold was used); hand-coded lower TDC now equals `pycop` at $`u = i/n`$ |
+| 6 | *TDC al variare di i* curve used $`u = i/276`$ (spread levels) for 275 spread changes | $`u = i/n`$, $`n = 275`$ | Curve changes at small $`i`$ (i = 5: 0.201 to 0.600); plateau mean 0.460 to 0.470 |
+
+Before/after tables and the notes on the report figures are in [CORRECTIONS.md](CORRECTIONS.md).
 
 ## How to run
 
@@ -264,7 +281,7 @@ For spread changes the relevant tail is the **upper** one: joint large widenings
   jupyter notebook TDA_new.ipynb
   ```
 
-- The notebook was verified to execute end-to-end with pandas 2.x. pandas 3 is not supported, hence the `pandas<3` pin. Running it saves some figures as PNG files in `src/`.
+- The notebook was verified to execute end-to-end with pandas 2.3 and pandas 3.1. Running it saves some figures as PNG files in `src/`.
 
 ### Excel workbook
 
@@ -279,13 +296,14 @@ Open `src/Esame_gruppo_Risk.xlsm` in Microsoft Excel. All Delta-Normal and histo
 | Plagiarism-check (Turnitin) report and receipt | Administrative documents, not part of the analysis | Nothing needed |
 | Spread time series source | The series come from the course assignment data | They are included in the `Serie_Spread` sheet of `src/Esame_gruppo_Risk.xlsm` |
 
-Apart from the reduced data copy, the files are kept as they were submitted. The report is in Italian, and the notebook comments and some plot titles are partly in Italian. The figures in `figures/` were extracted from the notebook outputs and the report, or drawn from the report and workbook numbers as stated in each caption.
+Apart from the reduced data copy and the post-delivery corrections to the notebook (see [CORRECTIONS.md](CORRECTIONS.md)), the files are kept as they were submitted. The report is in Italian, and the notebook comments and some plot titles are partly in Italian. The figures in `figures/` were extracted from the notebook outputs and the report, or drawn from the report and workbook numbers as stated in each caption.
 
 ## Repository layout
 
 ```
 var-tail-dependence-sovereign-bonds/
 ├── README.md
+├── CORRECTIONS.md                     # post-delivery corrections and their effect
 ├── requirements.txt
 ├── figures/                           # images used in this README
 ├── report/

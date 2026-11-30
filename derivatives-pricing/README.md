@@ -20,7 +20,9 @@
 | **Year** | a.y. 2023-2024 |
 | **Tools** | Python (numpy, pandas, scipy, matplotlib) in Jupyter; Excel with Solver |
 | **Data** | Ex. 1: course market data workbook (EUR OIS and EURIBOR 3M/6M curves, cap/floor prices) as of 31 Oct 2019, not included. Ex. 2 and Ex. 3: parameters given in the assignment, no external data |
-| **Key result** | Bootstrapped hazard rates of 6.886% and 5.896%; CVA of -0.7742 per unit of underlying (Monte Carlo 98% CI [-0.7759, -0.7662]); finite-difference digital put converging to the Black-Scholes price 0.60878 with order close to 1 |
+| **Key result** | Bootstrapped hazard rates of 6.886% and 5.896%; CVA of -0.7742 per unit of underlying (Monte Carlo 98% CI [-0.7918, -0.7610], corrected); finite-difference digital put converging to the Black-Scholes price 0.60878 with order close to 1 |
+
+> **Post-delivery corrections:** this project was corrected after submission. See [CORRECTIONS.md](CORRECTIONS.md); the original version is at the git tag [`as-submitted`](https://github.com/orbitalfinance/quant_finance_projects/tree/as-submitted).
 
 ## Overview
 
@@ -103,7 +105,7 @@ The first available maturity of each column starts from its term volatility, and
 - $`\sigma_{SLN}`$: shifted-lognormal forward volatility; $`\sigma_N`$: equivalent normal volatility; $`\tau`$: length of the forward period.
 - The forward is taken as constant over each forward period (one representative $`\tilde F`$ per period), which is an approximation since each caplet has its own forward.
 
-The result is compared cell by cell with the Bachelier forward surface.
+The result is compared cell by cell with the Bachelier forward surface. The denominator was corrected after delivery to use the variance $`\sigma_{SLN}^2\,\tau`$ as in the formula above (the submitted code used $`\sigma_{SLN}\,\tau`$); see [Post-delivery corrections](#post-delivery-corrections).
 
 ### Ex. 2: CDS hazard-rate bootstrapping and CVA
 
@@ -143,7 +145,7 @@ d\mathrm{PD}(s) = \lambda\,e^{-\lambda s}\,ds
 - $`\lambda=6.89\%`$: the Part I intensity on [0y, 3y], which covers the whole life of the forward; $`\mathrm{EE}(s)`$: discounted expected positive exposure.
 - The negative sign follows the report's convention (CVA as a reduction of value).
 
-The integral is evaluated with the trapezoidal rule on 8,000 time steps. As a check, the Monte Carlo estimate draws $`n=10^6`$ exponential default times $`\tau_k = -\ln(1-U_k)/\lambda`$ and averages the loss over the draws:
+The integral is evaluated with the trapezoidal rule on 8,000 time steps. As a check, the Monte Carlo estimate draws $`n=10^5`$ exponential default times (fixed seed 42) $`\tau_k = -\ln(1-U_k)/\lambda`$ and averages the loss over the draws:
 
 ```math
 \widehat{\mathrm{CVA}} = \frac{1}{n}\sum_{k=1}^{n} c_k,
@@ -227,12 +229,12 @@ The grid covers 13 strikes from -1.5% to 10% and 16 maturities from 1 to 30 year
 - **Shifted-Black term surface (shift 0.03):** the recomputed volatilities reproduce the market prices and match the volatilities given in the workbook, except at strike -0.25% for 12 and 15 months, where the market price is 1 bp at both maturities. Values range from about 5% (short maturities, strikes near -0.5%) to about 23% (strike -1.5%, 20-30 years).
 - **Shift sensitivity (hero figure):** the lower the shift, the higher the volatilities, and the effect concentrates on the most negative strikes. With a shift of 0.018 the -1.5% strike reaches 73% at 30Y (22.7% with shift 0.03). The report notes that with a shift of 0.016 the volatilities become very large, and at 0.014 the -1.5% strike column has zero time value.
 - **Bachelier forward surface:** normal volatilities mostly between about 0.13% and 1.46% (13 to 146 bp), increasing with strike for the long maturities (for example 0.50% at strike -1.5% and 1.00% at strike 10% for 30Y). A few cells stand out (for example strike 10% at 8Y, the -0.25% strike at short maturities); the report traces them to the input prices and the term surface, not to the bootstrap.
-- **Choi et al. (2021):** the converted shifted-lognormal forward volatilities are close to the Bachelier forward surface; the outlying cells are the same in both.
+- **Choi et al. (2021):** in the submitted run, the converted shifted-lognormal forward volatilities are close to the Bachelier forward surface, and the outlying cells are the same in both. The conversion formula was corrected after delivery (variance instead of volatility in the denominator) but could not be re-run without the market data workbook; the correction raises the converted values by roughly 0.1% to 4% in relative terms (illustrative estimate in [CORRECTIONS.md](CORRECTIONS.md)).
 
 ### Ex. 2: CDS and CVA
 
 <p align="center"><img src="figures/cds_hazard_survival.png" width="800"></p>
-<p align="center"><i>Bootstrapped intensities (left) and the resulting survival curve on the quarterly IMM dates (right), plotted from the values in <code>cds excel.xlsx</code>. The intensity drops after 3 years, so the survival curve flattens slightly.</i></p>
+<p align="center"><i>Bootstrapped intensities (left) and the resulting survival curve on the quarterly IMM dates (right), plotted from the SURV column of <code>cds excel.xlsx</code> (not affected by the corrections). The intensity drops after 3 years, so the survival curve flattens slightly.</i></p>
 
 | Quantity | Value |
 |---|---:|
@@ -241,10 +243,10 @@ The grid covers 13 strikes from -1.5% to 10% and 16 maturities from 1 to 30 year
 | Fitted upfronts, 3Y / 5Y | 8.260% / 11.760% |
 | Survival probability at 1y / 2y / 3y / 4y / 5y | 0.9326 / 0.8695 / 0.8109 / 0.7638 / 0.7195 |
 | Analytic CVA (per unit of underlying) | -0.7742 |
-| Monte Carlo CVA ($`10^6`$ default times) | -0.7711 |
-| Monte Carlo 98% confidence interval | [-0.7759, -0.7662] |
+| Monte Carlo CVA ($`10^5`$ default times, seed 42) (corrected) | -0.7764 |
+| Monte Carlo 98% confidence interval (corrected) | [-0.7918, -0.7610] |
 
-The fitted intensities reproduce both upfronts. The analytic CVA lies inside the Monte Carlo confidence interval. The Monte Carlo has no fixed seed, so its figures change slightly from run to run.
+The fitted intensities reproduce both upfronts. The analytic CVA lies inside the Monte Carlo confidence interval. The Monte Carlo rows are corrected values: the submitted code used $`10^6`$ draws without a seed (CVA -0.7711, CI [-0.7759, -0.7662]); it now uses the 100,000 draws of the assignment with a fixed seed, so the figures are reproducible.
 
 ### Ex. 3: digital put
 
@@ -277,9 +279,19 @@ Both schemes converge to the closed-form price and agree to about $`10^{-5}`$ at
 
 - The shift in the shifted-Black model is not a harmless convention: the closer it gets to the most negative strike, the more the implied volatilities blow up, while the Bachelier surface needs no shift at all.
 - Forward volatilities are much more sensitive than term volatilities to small inconsistencies in the quoted prices, because each bootstrap step attributes the whole price difference to a short window of caplets.
-- The Choi et al. (2021) conversion gives normal volatilities close to the directly bootstrapped Bachelier ones.
+- The Choi et al. (2021) conversion gave normal volatilities close to the directly bootstrapped Bachelier ones in the submitted run (the formula was corrected after delivery and not re-run).
 - Two upfront quotes are enough to pin down a two-piece hazard curve (6.886% then 5.896%), with 5-year survival of about 72%; the analytic CVA (-0.7742) is confirmed by Monte Carlo.
 - For the digital put, Crank-Nicolson and implicit Euler give practically identical prices and both converge with order about 1, limited by the discontinuous payoff rather than by the time scheme.
+
+## Post-delivery corrections
+
+| # | File | Error | Correction | Effect on results |
+|---|---|---|---|---|
+| 1 | `Cap&Floor.ipynb` | Choi denominator used $`\sigma_{SLN}\,\tau`$ instead of $`\sigma_{SLN}^2\,\tau`$ | Variance in the denominator | Choi values slightly higher (about 0.1% to 4% relative, illustrative); not recomputed, input workbook not available |
+| 2 | `cds excel.xlsx` | Survival table computed $`e^{-n}`$ per quarter | Uses the bootstrapped $`\lambda_1`$, $`\lambda_2`$ | Table and chart now match the SURV column; hazard rates, upfronts, CVA unchanged |
+| 3 | `PythonCVA.ipynb` | $`10^6`$ simulations instead of 100,000, no seed | `MC = 10**5`, seed 42 | MC CVA -0.7711 to -0.7764, CI [-0.7918, -0.7610]; analytic CVA unchanged |
+
+The report text also has a few inconsistencies (swapped labels of the two order-of-convergence tables in Ex. 3, Monte Carlo CVA from an unseeded run, 100,000 vs $`10^6`$ simulations). Details, before/after tables and the correct values are in [CORRECTIONS.md](CORRECTIONS.md).
 
 ## How to run
 
@@ -310,6 +322,7 @@ Open each notebook **from its own folder** (the notebooks use relative paths), t
 ```
 derivatives-pricing/
 ├── README.md
+├── CORRECTIONS.md                          post-delivery corrections and their effect
 ├── requirements.txt
 ├── figures/                                README images (extracted from the notebooks and report, or plotted from their results)
 ├── report/
@@ -324,7 +337,7 @@ derivatives-pricing/
         └── progettoMarazzina.ipynb         Ex. 3: Crank-Nicolson and implicit Euler, convergence order
 ```
 
-The notebooks and the workbook are kept exactly as they were submitted. Code comments, variable names and plot labels are partly in Italian, and the report section headings use the Italian word *Esercizio* (exercise).
+The notebooks and the workbook are as submitted except for the post-delivery corrections listed above, each marked in the code with a `Post-delivery correction` comment. Code comments, variable names and plot labels are partly in Italian, and the report section headings use the Italian word *Esercizio* (exercise).
 
 ## Authors
 
