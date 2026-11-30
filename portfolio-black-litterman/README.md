@@ -165,7 +165,7 @@ portfolio-black-litterman/
 ## Notes
 
 - The report is in Italian. Code comments mix Italian and English.
-- The MATLAB files are kept exactly as submitted.
+- The MATLAB files are kept as submitted. The only change is in `load_one_stock.m`, where a usage-example comment containing a local file path was removed; the code is unchanged.
 
 ## Authors
 
