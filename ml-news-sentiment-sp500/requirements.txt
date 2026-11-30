@@ -1,0 +1,19 @@
+# Packages imported by src/MLproject_final.ipynb.
+# The notebook was run on Google Colab (Python 3.10, T4 GPU) in June 2024.
+# Only transformers is pinned, as in the notebook itself.
+pandas
+numpy
+beautifulsoup4
+lxml
+yfinance
+nltk
+scikit-learn
+xgboost
+gensim
+plotly
+matplotlib
+tensorflow
+ktrain
+transformers==4.37.2
+sentence-transformers
+jupyter

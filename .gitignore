@@ -1,0 +1,28 @@
+# Data rebuilt locally by portfolio-black-litterman/download_data.py (Yahoo Finance, not redistributed)
+portfolio-black-litterman/Dataset/
+
+# Outputs written when the notebooks are re-run
+derivatives-pricing/src/cap-floor-volatility/matrice_*.xlsx
+ml-news-sentiment-sp500/src/finalDataframe.csv
+var-tail-dependence-sovereign-bonds/src/*.png
+
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# MATLAB
+*.asv
+*.m~
+*.autosave
+
+# Office lock files
+~$*
+.~lock.*
+
+# OS junk
+.DS_Store
+__MACOSX/
+._*
+Thumbs.db
