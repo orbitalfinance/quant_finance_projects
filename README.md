@@ -1,21 +1,79 @@
 # Quantitative Finance Projects
 
-Group projects I carried out during the **Master in Quantitative Finance** at **POLIMI Graduate School of Management** (Milan, Italy), academic year 2023-2024.
+**Group projects from the Master in Quantitative Finance at POLIMI Graduate School of Management (Milan), academic year 2023-2024.**
 
-They cover four areas of quantitative finance: **derivatives pricing**, **risk management**, **portfolio management** and **machine learning for finance**. Each project folder has its own README covering the objective, method, equations, how to run it and the results.
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
+![MATLAB](https://img.shields.io/badge/MATLAB-R2021b+-e16737?logo=mathworks&logoColor=white)
+![Excel](https://img.shields.io/badge/Excel-VBA-217346?logo=microsoftexcel&logoColor=white)
+![Jupyter](https://img.shields.io/badge/Jupyter-notebooks-F37626?logo=jupyter&logoColor=white)
+
+Four projects across the main areas of quantitative finance: **derivatives pricing**, **risk management**, **portfolio management** and **machine learning**. Each one has its own page with the objective, the method and its equations, the results with figures, and how to run the code.
 
 ## Projects
 
-| Area | Project | Topics | Tools | Year |
-|---|---|---|---|---|
-| Derivatives pricing | [Evaluation of financial products](derivatives-pricing) | Cap/floor implied term and forward volatility surfaces (shifted-lognormal Black vs Bachelier, Choi et al. 2021 approximation), CDS hazard-rate bootstrapping, unilateral CVA (analytic vs Monte Carlo), digital put by Crank-Nicolson and implicit Euler with convergence study | Python, Excel | 2024 |
-| Risk management | [VaR and tail dependence of sovereign bonds](var-tail-dependence-sovereign-bonds) | 1-month 99% VaR of a EUR 22bn euro-area government bond portfolio (Delta-Normal, historical simulation, Monte Carlo with Normal and Student-t shocks), empirical copula, lower/upper tail dependence coefficients | Excel/VBA, Python | 2024 |
-| Portfolio management | [Portfolio optimization and Black-Litterman views](portfolio-black-litterman) | Exponential mean, shrinkage toward constant correlation, efficient frontier with risk-free asset, constrained frontiers, CAPM alpha/beta, Black-Litterman implied returns and views | MATLAB | 2024 |
-| Machine learning | [S&P 500 news headlines classifier](ml-news-sentiment-sp500) | Web scraping of Google News headlines, text cleaning, next-day direction labelling, bag-of-words models (logistic regression, SVM, XGBoost), word embeddings (GloVe, word2vec), DistilBERT fine-tuning | Python (scikit-learn, gensim, TensorFlow, transformers) | 2024 |
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### [Derivatives pricing](derivatives-pricing)
+
+<a href="derivatives-pricing"><img src="derivatives-pricing/figures/capfloor_term_vol_shift_sensitivity.png" width="100%"></a>
+
+Cap/floor implied volatility surfaces (shifted Black vs Bachelier, Choi et al. 2021), CDS hazard-rate bootstrapping and CVA, digital put priced with Crank-Nicolson and implicit Euler.
+
+`Python` `Excel` `SciPy`
+
+</td>
+<td width="50%" valign="top">
+
+### [VaR and tail dependence](var-tail-dependence-sovereign-bonds)
+
+<a href="var-tail-dependence-sovereign-bonds"><img src="var-tail-dependence-sovereign-bonds/figures/var_by_method.png" width="100%"></a>
+
+1-month 99% VaR of a EUR 22bn euro-area government bond portfolio (Delta-Normal, historical, Monte Carlo) and tail dependence between countries with empirical copulas.
+
+`Excel/VBA` `Python` `pycop`
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### [Portfolio optimization and Black-Litterman](portfolio-black-litterman)
+
+<a href="portfolio-black-litterman"><img src="portfolio-black-litterman/figures/efficient_frontiers_constraints.png" width="100%"></a>
+
+Shrinkage covariance, efficient frontiers with and without constraints, CAPM alpha and beta, Black-Litterman implied returns and views on six S&P 500 stocks.
+
+`MATLAB` `fmincon` `fitlm`
+
+</td>
+<td width="50%" valign="top">
+
+### [S&P 500 news headlines classifier](ml-news-sentiment-sp500)
+
+<a href="ml-news-sentiment-sp500"><img src="ml-news-sentiment-sp500/figures/accuracy_by_model.png" width="100%"></a>
+
+Scraped Google News headlines labelled with the stock's price move, classified with bag-of-words models, word embeddings and a fine-tuned DistilBERT.
+
+`Python` `scikit-learn` `transformers`
+
+</td>
+</tr>
+</table>
+
+## Summary
+
+| Area | Project | Main topics | Tools |
+|---|---|---|---|
+| Derivatives pricing | [Evaluation of financial products](derivatives-pricing) | Caps/floors, implied and forward volatility, CDS, CVA, finite-difference PDE pricing | Python, Excel |
+| Risk management | [VaR and tail dependence of sovereign bonds](var-tail-dependence-sovereign-bonds) | Parametric, historical and Monte Carlo VaR, fat tails, copulas, tail dependence | Excel/VBA, Python |
+| Portfolio management | [Portfolio optimization and Black-Litterman](portfolio-black-litterman) | Mean-variance optimization, covariance shrinkage, CAPM, Black-Litterman | MATLAB |
+| Machine learning | [S&P 500 news headlines classifier](ml-news-sentiment-sp500) | Web scraping, NLP preprocessing, classification, word embeddings, transformers | Python |
 
 ## Skills demonstrated
 
-- **Derivatives:** interest-rate caps/floors, Black and Bachelier models, implied volatility inversion and bootstrapping, credit default swaps, counterparty credit risk (CVA), PDE methods for option pricing
+- **Derivatives:** interest-rate caps and floors, Black and Bachelier models, implied volatility inversion and bootstrapping, credit default swaps, counterparty credit risk (CVA), PDE methods for option pricing
 - **Risk management:** parametric, historical and Monte Carlo VaR, fat-tailed distributions, copulas and tail dependence
 - **Portfolio management:** mean-variance optimization, covariance shrinkage, constrained optimization, CAPM, Black-Litterman
 - **Machine learning and NLP:** data collection by scraping, text preprocessing, supervised classification, word embeddings, transformer fine-tuning
@@ -25,10 +83,10 @@ They cover four areas of quantitative finance: **derivatives pricing**, **risk m
 
 ```
 quant_finance_projects/
-├── derivatives-pricing/
-├── var-tail-dependence-sovereign-bonds/
-├── portfolio-black-litterman/
-└── ml-news-sentiment-sp500/
+├── derivatives-pricing/                  # caps/floors, CDS and CVA, digital option PDE
+├── var-tail-dependence-sovereign-bonds/  # VaR and tail dependence
+├── portfolio-black-litterman/            # mean-variance and Black-Litterman
+└── ml-news-sentiment-sp500/              # news headlines classification
 ```
 
 Each project follows the same structure:
@@ -37,23 +95,25 @@ Each project follows the same structure:
 |---|---|
 | `src/` | notebooks, scripts, workbooks and the input data they read |
 | `report/` | written report as submitted (PDF) |
-| `figures/` | result figures, where available |
+| `figures/` | figures shown in the project page |
 
 ## Running the code
 
-- **Python projects:** Python 3.10 or later. Install the project's dependencies with `pip install -r requirements.txt` and run the notebooks from their own folder, since they read input files by relative name.
-- **MATLAB project:** MATLAB R2021b or later. The input data are rebuilt first with `download_data.py` (see that project's README).
-- The code, notebooks and workbooks are kept exactly as submitted for the exams. Comments and two of the reports are partly in **Italian**.
+- **Python projects:** Python 3.10 or later. Install the dependencies with `pip install -r requirements.txt` in the project folder and run the notebooks from their own folder, since they read input files by relative name.
+- **MATLAB project:** MATLAB R2021b or later. The input data are rebuilt first with `download_data.py` (see the project page).
+- The code, notebooks and workbooks are kept as submitted for the exams. Comments and two of the reports are partly in **Italian**.
 
 ## Data and files not included
 
-Some inputs could not be published. Each project README explains what is missing, why, and how the project can still be run or read:
+Some inputs could not be published. Each project page explains what is missing, why, and how the project can still be run or read:
 
-- **Licensed market data:** the Refinitiv Eikon stock data of the portfolio project are replaced by a script that rebuilds the same files from Yahoo Finance.
-- **Course data:** the cap/floor market data workbook of the derivatives project was provided by the course and is not included, so that notebook is shown with its saved outputs only.
-- **Confidential content:** the risk project's data workbook is published as a reduced copy holding only the sheets the notebook reads.
-- **Not part of the projects:** plagiarism-check receipts, assignment texts and lecture material by the professors.
+| What | Why | What was done instead |
+|---|---|---|
+| Refinitiv Eikon stock data (portfolio project) | Licensed data, not redistributable | `download_data.py` rebuilds the same files from Yahoo Finance |
+| Cap/floor market data workbook (derivatives project) | Course material, not available | The notebook is shown with its saved outputs, the report has all results |
+| Institutional portfolio sheet in the risk data workbook | Confidential course data | A reduced copy with only the sheets the notebook reads |
+| Plagiarism-check receipts, assignment texts, lecture material | Administrative or professors' material | Not needed to read or run the projects |
 
 ## Authors
 
-All projects are group work. The team members are credited in each project's README.
+All projects are group work; the team members are credited on each project page.
