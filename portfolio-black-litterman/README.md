@@ -289,7 +289,7 @@ View 1 raises MNST to about 51% and, through the FI - SO spread view (0.39% agai
 | 2 | `src/Project.mlx` | $`\Omega`$ collapsed the view certainties into one least-squares scalar | Per-view diagonal $`\Omega`$ | View 1: long FI / short SO; single-view results unchanged |
 | 3 | `src/Project.mlx` | PEAK view certainty 0.6 in the code, 40% in the report | Certainty 0.4 | PEAK weight 0.90 becomes 0.80 |
 
-MATLAB was not available for the corrections: the new numbers come from a Python replica of the live script, validated against all its saved outputs, and the outputs saved in `Project.mlx` are still those of the submitted run until it is run again. Details, before / after tables and the errors that remain in the report text are in [CORRECTIONS.md](CORRECTIONS.md).
+The corrected live script was re-run in MATLAB on the original Refinitiv data, and `Project.mlx` is saved with the corrected outputs; the as-submitted script, run the same way, reproduces every output of the submitted file. Details, before / after tables and the errors that remain in the report text are in [CORRECTIONS.md](CORRECTIONS.md).
 
 ## How to run
 
@@ -301,7 +301,7 @@ MATLAB was not available for the corrections: the new numbers come from a Python
    ```
 
 2. MATLAB **R2021b or later**, with the **Statistics and Machine Learning Toolbox** (`fitlm`, `corr`) and the **Optimization Toolbox** (`fmincon`).
-3. Open `src/Project.mlx` and press **Run**. The path to `Dataset/` is relative (`path_to_data.m`), so nothing has to be edited. The run takes about one minute and refreshes the saved outputs, which until then are those of the submitted run.
+3. Open `src/Project.mlx` and press **Run**. The path to `Dataset/` is relative (`path_to_data.m`), so nothing has to be edited. The run takes about one minute. The outputs saved in the file come from the original Refinitiv data, so a run on the rebuilt data gives slightly different numbers (see below).
 
 As a live script, it is best read with the outputs shown next to the code. `src/Project_export.m` is a plain-text export of the same live script, added so the code can be read on GitHub. `README_original_it.txt` is the group's original run note (in Italian).
 
@@ -338,7 +338,7 @@ The results are therefore close to the ones in the report, but not identical.
 ```
 portfolio-black-litterman/
 ├── src/
-│   ├── Project.mlx            # main live script (with post-delivery corrections; saved outputs from the submitted run)
+│   ├── Project.mlx            # main live script (with post-delivery corrections and their outputs)
 │   ├── Project_export.m       # plain-text export of Project.mlx, for reading on GitHub
 │   ├── load_stocks.m          # reads every CSV of Dataset/ into a containers.Map
 │   ├── extract_data.m         # dates, names, returns and market caps from the map

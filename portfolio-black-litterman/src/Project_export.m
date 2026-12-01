@@ -331,7 +331,7 @@ Corr_SCC
 % The stocks on which the forecast will be made will be 
 % Monster Beverage( MNST), a security which, as we have seen, presents a not too important correlation and which will therefore be less affected by the variations of the other securities. Moreover, its yield is the highest, so a possible view on this stock could only do the portfolio good.
 % Fiserv Inc (FI)  and The Southern Company (SO) : For these two securities, it will be assumed that the difference between the returns will be almost constant with time and equal to the difference between the returns calculated with the historical average with a certanty of 60%. It can be seen that these two securities have the lowest variances among the six stocks available and that the averages (historical and weighted) are almost equal, underlining how the returns have remained stable over time and have not presented any major shocks. 
-% Post-delivery correction (made after the submission, see CORRECTIONS.md): the uncertainty matrix Omega in the code below now has one (1-c)/c factor per view on its diagonal. The submitted line divided two vectors with /, which gives a single least-squares scalar. The outputs saved in this file are still those of the submitted run until the script is run again.
+% Post-delivery correction (made after the submission, see CORRECTIONS.md): the uncertainty matrix Omega in the code below now has one (1-c)/c factor per view on its diagonal. The submitted line divided two vectors with /, which gives a single least-squares scalar. The outputs below come from running the corrected script.
 % View with historical average
 Q=[mu_hist(3);mu_hist(2)-mu_hist(6)];
 Certainty=[0.1,0.6];
@@ -343,7 +343,7 @@ PI_new= inv(inv(tau*Sigma_SCC)+P'*inv(Omega)*P)*(inv(tau*Sigma_SCC)*PI+P'*inv(Om
 Sigma_new=inv(inv(Sigma_SCC)+P'*inv(Omega)*P);
 w_new_hist=round((Sigma_new\PI_new)/sum(Sigma_new\PI_new),4) % Normalizzazione poichè ci interessa il portafoglio di frontiera sum(w)=1
 
-% Post-delivery correction (made after the submission, see CORRECTIONS.md): in the code below Omega_exp has the per-view diagonal form, and w_new_exp now uses Sigma_new_exp and PI_new_exp in both numerator and normalisation (the submitted line used Sigma_new and PI_new, so the weights did not sum to 1). The outputs saved in this file are still those of the submitted run until the script is run again.
+% Post-delivery correction (made after the submission, see CORRECTIONS.md): in the code below Omega_exp has the per-view diagonal form, and w_new_exp now uses Sigma_new_exp and PI_new_exp in both numerator and normalisation (the submitted line used Sigma_new and PI_new, so the weights did not sum to 1). The outputs below come from running the corrected script.
 % View with exponential average
 Q_exp=[mu_exp(3);mu_hist(2)-mu_hist(6)];
 Certainty_exp=[0.3,0.6];
@@ -365,7 +365,7 @@ disp(w_view_1)
 % (1 nov 2023) Fonte: Market Line, news Refinitiv
 % L'euforia della notizia  ha portato gli investitori ad aumentare il peso delle loro posizioni sull'azienda  nel mese di novembre e ciò non potrebbe che avere un impatto positivo sui rendimenti dei mesi successivi a partire da dicembre 2023 e nel primo trimestre del 2024.
 % Supporemo quindi che il titolo abbia nel mese di dicembre un rendimento del 4%, inferiore e pari a circa il 30% rispetto a quello del mese di novembre  ma superiore rispetto al 2% del mese di ottobre. Supporemo una certezzadel 40 % ( elevato grado di fiducia della fonte di provenienza)
-% Post-delivery correction (made after the submission, see CORRECTIONS.md): the certainty of the PEAK view is set to 0.4, the 40% stated above and in the report (the submitted code used 0.6); Omega_c2 is written in the per-view diagonal form, which gives the same value for a single view. The outputs saved in this file are still those of the submitted run until the script is run again.
+% Post-delivery correction (made after the submission, see CORRECTIONS.md): the certainty of the PEAK view is set to 0.4, the 40% stated above and in the report (the submitted code used 0.6); Omega_c2 is written in the per-view diagonal form, which gives the same value for a single view. The outputs below come from running the corrected script.
 Q_c2=0.04;
 Certainty_c2=0.4; % Post-delivery correction: 40% as stated above and in the report (was 0.6)
 P_c2=[0 0 0 1 0 0];

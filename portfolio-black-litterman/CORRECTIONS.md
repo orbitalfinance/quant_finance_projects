@@ -2,7 +2,7 @@
 
 This project was submitted in January 2024 (deadline 10/01/2024). The corrections below were made after delivery. The original version is available at the git tag [`as-submitted`](https://github.com/orbitalfinance/quant_finance_projects/tree/as-submitted). The PDF report is unchanged and shows the original results.
 
-MATLAB is not available where the corrections were made, so the live script could not be re-run: the outputs saved inside `src/Project.mlx` are still those of the submitted run and will refresh the next time the script is run in MATLAB. The "after" numbers below come from a Python replica of the live script (loading, means, SCC covariance, tangency and market portfolios, implied returns, all Black-Litterman views), run on the original Refinitiv data. With the submitted formulas the replica reproduces every saved output of the live script to the printed precision ($`\mu_{\mathrm{hist}}`$, $`\mu_{\mathrm{exp}}`$, $`\Sigma_{SCC}`$, $`w_{\mathrm{eff}}`$, $`w_{\mathrm{mkt}}`$, $`\Pi`$, `w_new_hist`, `w_new_exp`, `w_new_c2`, `w_new_garch`); the corrections were then applied to it.
+The corrected live script was re-run in MATLAB (R2026b) on the original Refinitiv data, and `src/Project.mlx` was saved with the new outputs. The "after" numbers below are the outputs of that run. As a check, the as-submitted live script was run in the same way and reproduces every output saved in the submitted file ($`\mu_{\mathrm{hist}}`$, $`\mu_{\mathrm{exp}}`$, $`\Sigma_{SCC}`$, $`w_{\mathrm{eff}}`$, $`w_{\mathrm{mkt}}`$, $`\Pi`$, `w_new_hist`, `w_new_exp`, `w_new_c2`, `w_new_garch`). Intermediate quantities that the live script does not print ($`\Omega`$, $`\mu_{BL}`$) were read from the MATLAB workspace of the two runs.
 
 All changed lines in `src/Project.mlx` are marked with `% Post-delivery correction: ...`, and a text paragraph before each corrected code block says that it was corrected after delivery. `src/Project_export.m` was regenerated from the corrected live script.
 
@@ -74,7 +74,7 @@ Black-Litterman weights of view 1:
 | Exponential mean, as submitted | 0.0093 | 0.2832 | 0.4680 | 0.0112 | 0.0183 | -0.0998 | 0.6902 |
 | Exponential mean, corrected (1 and 2) | 0.0205 | 1.1329 | 0.5116 | 0.0245 | 0.0401 | -0.7297 | 0.9999 |
 
-Posterior expected returns $`\mu_{BL}`$ of view 1 (% per month; the "as submitted" values are not printed in the live script and come from the validated replica):
+Posterior expected returns $`\mu_{BL}`$ of view 1 (% per month; not printed by the live script, read from the MATLAB workspace of the as-submitted and corrected runs):
 
 | | BWA | FI | MNST | PEAK | RF | SO |
 |---|---:|---:|---:|---:|---:|---:|
@@ -112,7 +112,7 @@ The portfolio is still concentrated on PEAK, about 80% instead of 90%.
 
 The PDF cannot be changed; the correct values are:
 
-- **Tangency weights (Question 3).** The table in the text gives -0.0163, 0.4373, 0.1822, -0.2839, 0.0042, 0.6766, while Figure 7 and the live script give -0.0166, 0.4380, 0.1827, -0.2825, 0.0042, 0.6741. The replica settles it: the submitted code, which rounds the exponential mean to 4 decimals before using it, gives exactly the Figure 7 values; the table values are obtained exactly when the exponential mean is not rounded, so they come from an earlier version of the code. The values consistent with the submitted code are those of Figure 7. The volatility (5.11%) and expected return (1.47%) in the text are consistent with them (5.111% and 1.469%).
+- **Tangency weights (Question 3).** The table in the text gives -0.0163, 0.4373, 0.1822, -0.2839, 0.0042, 0.6766, while Figure 7 and the live script give -0.0166, 0.4380, 0.1827, -0.2825, 0.0042, 0.6741. Re-running the code settles it: the submitted code, which rounds the exponential mean to 4 decimals before using it, gives exactly the Figure 7 values; the table values are obtained exactly when the exponential mean is not rounded, so they come from an earlier version of the code. The values consistent with the submitted code are those of Figure 7. The volatility (5.11%) and expected return (1.47%) in the text are consistent with them (5.111% and 1.469%).
 - **View 1 weights (Question 7).** The table shows the as-submitted `w_new_exp` (affected by corrections 1 and 2; the MNST weight is printed 0.4679, the live script shows 0.4680). The corrected weights are in section 2 above.
 - **PEAK view (Question 7).** The text states 40% certainty, but the weights shown (PEAK 0.9018) were obtained with 0.6. With 40% the PEAK weight is 0.8040 (section 3).
 - **Month of the views.** The assignment asks for views on January 2024; the views are formulated for December 2023 (the report explains the choice, since the data ends in November 2023).
@@ -122,4 +122,3 @@ The PDF cannot be changed; the correct values are:
 ## Not corrected
 
 - **BWA GARCH view.** The third view uses $`Q = 1.556\%`$ for BWA, described as a GARCH projection, but no GARCH model is estimated anywhere in the submitted code: the value is typed in directly (the Python stub meant to produce it was unfinished and is not in the repository). Estimating a GARCH model would be new analysis rather than a correction, so the value is left as it is.
-- **Saved outputs of the live script.** They could not be refreshed because MATLAB is not available; they still show the submitted results until the script is run again.
